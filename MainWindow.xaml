@@ -1,0 +1,319 @@
+<Window x:Class="OllamaAutoSetup.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ollama Auto Setup — Installer &amp; Model Recommender"
+        Height="860" Width="1060"
+        MinHeight="720" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgDarkBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="Segoe UI">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header -->
+            <RowDefinition Height="Auto"/> <!-- Hardware Specs -->
+            <RowDefinition Height="Auto"/> <!-- Install Paths -->
+            <RowDefinition Height="*"/>    <!-- Model Selector -->
+            <RowDefinition Height="Auto"/> <!-- Progress & Actions -->
+        </Grid.RowDefinitions>
+
+        <!-- 1. HEADER -->
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Ollama Auto Setup" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                <TextBlock Text="Install Ollama to a custom folder and pull open-source LLMs tailored to your PC hardware"
+                           FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border x:Name="OllamaStatusBadge" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="14" Padding="12,5" Margin="0,0,10,0">
+                    <TextBlock x:Name="OllamaStatusText" Text="Checking Ollama..." FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </Border>
+                <Button Content="Refresh Specs" Style="{StaticResource SecondaryButton}" Click="RefreshSpecs_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- 2. HARDWARE SPECS CARD -->
+        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,10">
+                    <TextBlock Text="DETECTED SYSTEM SPECS" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <Border HorizontalAlignment="Right" Background="#1E1B4B" BorderBrush="#4F46E5" BorderThickness="1" CornerRadius="10" Padding="10,2">
+                        <TextBlock x:Name="HardwareTierText" Text="Analyzing..." FontSize="11.5" FontWeight="SemiBold" Foreground="#A5B4FC"/>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.3*"/>
+                        <ColumnDefinition Width="0.9*"/>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="0.9*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- GPU -->
+                    <Border Grid.Column="0" Background="{StaticResource InputBgBrush}" CornerRadius="8" Padding="10,8" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="GPU &amp; VRAM" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="GpuNameText" Text="Detecting..." FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="GpuVramText" Text="--" FontSize="11.5" Foreground="{StaticResource AccentHoverBrush}" Margin="0,1,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- RAM -->
+                    <Border Grid.Column="1" Background="{StaticResource InputBgBrush}" CornerRadius="8" Padding="10,8" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="SYSTEM RAM" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="RamTotalText" Text="--" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="RamAvailText" Text="--" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- CPU -->
+                    <Border Grid.Column="2" Background="{StaticResource InputBgBrush}" CornerRadius="8" Padding="10,8" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="PROCESSOR" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="CpuNameText" Text="Detecting..." FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="CpuCoresText" Text="--" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Disk -->
+                    <Border Grid.Column="3" Background="{StaticResource InputBgBrush}" CornerRadius="8" Padding="10,8">
+                        <StackPanel>
+                            <TextBlock Text="MODELS DRIVE SPACE" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="DiskFreeText" Text="--" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="DiskDriveText" Text="--" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- 3. INSTALLATION PATHS CARD -->
+        <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="185"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Text="INSTALLATION &amp; STORAGE PATHS"
+                           FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+
+                <CheckBox x:Name="InstallOllamaCheckBox" Grid.Row="0" Grid.Column="2" Content="Install / Update Ollama"
+                          IsChecked="True" Checked="ModelSelection_Changed" Unchecked="ModelSelection_Changed"
+                          Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,0,10"/>
+
+                <!-- Ollama Program Path -->
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Ollama Install Folder:" VerticalAlignment="Center" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                <TextBox x:Name="InstallDirTextBox" Grid.Row="1" Grid.Column="1" Style="{StaticResource DarkTextBox}" Margin="0,0,8,8"/>
+                <Button x:Name="BrowseInstallBtn" Grid.Row="1" Grid.Column="2" Content="Browse..." Style="{StaticResource SecondaryButton}" Click="BrowseInstallDir_Click" Margin="0,0,0,8" Width="90"/>
+
+                <!-- Models Storage Path -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Models Folder (OLLAMA_MODELS):" VerticalAlignment="Center" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}"/>
+                <TextBox x:Name="ModelsDirTextBox" Grid.Row="2" Grid.Column="1" Style="{StaticResource DarkTextBox}" TextChanged="ModelsDirTextBox_TextChanged" Margin="0,0,8,0"/>
+                <Button x:Name="BrowseModelsBtn" Grid.Row="2" Grid.Column="2" Content="Browse..." Style="{StaticResource SecondaryButton}" Click="BrowseModelsDir_Click" Width="90"/>
+            </Grid>
+        </Border>
+
+        <!-- 4. MODEL SELECTOR CARD -->
+        <Border Grid.Row="3" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Top Row: Title & Quick Select -->
+                <Grid Grid.Row="0" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="OPEN-SOURCE MODEL SELECTOR" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="  •  Sorted by best fit for your hardware" FontSize="11.5" Foreground="#6B7280" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Select Recommended" Style="{StaticResource SecondaryButton}" Click="SelectRecommended_Click" Margin="0,0,6,0" Padding="10,4"/>
+                        <Button Content="Clear All" Style="{StaticResource SecondaryButton}" Click="ClearSelection_Click" Padding="10,4"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Filter Chips & Search -->
+                <Grid Grid.Row="1" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="220"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <RadioButton Content="All Models" GroupName="CategoryFilter" Style="{StaticResource FilterChip}" IsChecked="True" Checked="Filter_Changed" Tag="All"/>
+                        <RadioButton Content="Recommended" GroupName="CategoryFilter" Style="{StaticResource FilterChip}" Checked="Filter_Changed" Tag="Recommended"/>
+                        <RadioButton Content="General" GroupName="CategoryFilter" Style="{StaticResource FilterChip}" Checked="Filter_Changed" Tag="General"/>
+                        <RadioButton Content="Coding" GroupName="CategoryFilter" Style="{StaticResource FilterChip}" Checked="Filter_Changed" Tag="Coding"/>
+                        <RadioButton Content="Reasoning" GroupName="CategoryFilter" Style="{StaticResource FilterChip}" Checked="Filter_Changed" Tag="Reasoning"/>
+                        <RadioButton Content="Vision" GroupName="CategoryFilter" Style="{StaticResource FilterChip}" Checked="Filter_Changed" Tag="Vision"/>
+                    </StackPanel>
+
+                    <TextBox x:Name="SearchBox" Grid.Column="1" Style="{StaticResource DarkTextBox}" TextChanged="SearchBox_TextChanged" ToolTip="Filter models by name, family, or tag"/>
+                    <TextBlock Grid.Column="1" Text="Search models..." IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#6B7280" FontSize="12">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+
+                <!-- Model List -->
+                <ListBox x:Name="ModelsListBox" Grid.Row="2"
+                         Background="Transparent" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         HorizontalContentAlignment="Stretch">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0,0,0,6"/>
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <ContentPresenter/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#131620" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="12,9" ToolTip="{Binding FitReason}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Checkbox -->
+                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}" Checked="ModelSelection_Changed" Unchecked="ModelSelection_Changed"
+                                              VerticalAlignment="Center" Margin="0,0,12,0" Cursor="Hand"/>
+
+                                    <!-- Model Details -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            <Border Background="#1E2433" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Tag}" FontSize="11" FontFamily="Consolas" Foreground="#93C5FD"/>
+                                            </Border>
+                                            <Border Background="#1E2433" CornerRadius="4" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Category}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            </Border>
+                                            <Border Background="#064E3B" CornerRadius="4" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="Installed" FontSize="10.5" FontWeight="SemiBold" Foreground="#6EE7B7"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding FitReason}" FontSize="11" Foreground="#6B7280" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+
+                                    <!-- Size & Fit Badge -->
+                                    <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+                                        <Border CornerRadius="10" Padding="9,3" HorizontalAlignment="Right" Background="{Binding FitBadgeColor}">
+                                            <TextBlock Text="{Binding FitBadgeText}" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
+                                        </Border>
+                                        <TextBlock HorizontalAlignment="Right" Margin="0,4,0,0" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}">
+                                            <Run Text="{Binding SizeText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            <Run Text="  |  Min "/>
+                                            <Run Text="{Binding MinVramGb, StringFormat={}{0:0.#}GB VRAM, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Custom Model Input -->
+                <Grid Grid.Row="3" Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Extra custom tag(s) (optional, comma-separated):" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,10,0"/>
+                    <TextBox x:Name="CustomModelsTextBox" Grid.Column="1" Style="{StaticResource DarkTextBox}" TextChanged="CustomModelsTextBox_TextChanged"
+                             ToolTip="Example: llama3.2:latest, nomic-embed-text"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- 5. PROGRESS, LOG & ACTION BAR -->
+        <Border Grid.Row="4" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+            <StackPanel>
+                <!-- Status & Selection Summary -->
+                <Grid Margin="0,0,0,8">
+                    <TextBlock x:Name="ProgressStageText" Text="Ready to install" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock x:Name="SelectionSummaryText" HorizontalAlignment="Right" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Text="0 models selected"/>
+                </Grid>
+
+                <!-- Progress Bar -->
+                <ProgressBar x:Name="SetupProgressBar" Height="10" Minimum="0" Maximum="100" Value="0"
+                             Background="{StaticResource InputBgBrush}" Foreground="{StaticResource AccentBrush}" BorderThickness="0" Margin="0,0,0,6"/>
+
+                <Grid Margin="0,0,0,10">
+                    <TextBlock x:Name="ProgressDetailText" Text="Choose your installation folder and models above, then click Start Setup." FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    <CheckBox x:Name="ShowLogCheckBox" Content="Show Log" HorizontalAlignment="Right" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"
+                              Checked="ShowLogCheckBox_Changed" Unchecked="ShowLogCheckBox_Changed"/>
+                </Grid>
+
+                <!-- Collapsible Log Output -->
+                <TextBox x:Name="LogTextBox" Visibility="Collapsed" Height="110" Margin="0,0,0,10"
+                         Background="{StaticResource InputBgBrush}" Foreground="#D1D5DB" BorderBrush="{StaticResource CardBorderBrush}"
+                         FontFamily="Consolas" FontSize="11.5" IsReadOnly="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+
+                <!-- Action Buttons -->
+                <Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button x:Name="OpenTerminalBtn" Content="Open Terminal (Test Ollama)" Style="{StaticResource SecondaryButton}" Click="OpenTerminal_Click" Visibility="Collapsed"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="CancelBtn" Content="Cancel" Style="{StaticResource SecondaryButton}" Click="Cancel_Click" IsEnabled="False" Margin="0,0,10,0" Width="95"/>
+                        <Button x:Name="StartSetupBtn" Content="Install Ollama &amp; Download Models" Style="{StaticResource PrimaryButton}" Click="StartSetup_Click" MinWidth="240"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
